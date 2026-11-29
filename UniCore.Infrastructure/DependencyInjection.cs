@@ -15,6 +15,7 @@ using UniCore.Infrastructure.Modules.Assessments;
 using UniCore.Infrastructure.Modules.Grading;
 using UniCore.Infrastructure.Modules.Transcripts;
 using UniCore.Infrastructure.Modules.Graduation;
+using UniCore.Infrastructure.Modules.Communication;
 using UniCore.Infrastructure.Modules.StudentServices;
 using UniCore.Infrastructure.Modules.Scheduling;
 using UniCore.Infrastructure.Modules.Audit;
@@ -89,6 +90,7 @@ namespace UniCore.Infrastructure
             services.AddTranscriptsModule();
             services.AddGraduationModule();
             services.AddStudentServicesModule();
+            services.AddCommunicationModule();
             services.AddRegistrationsModule();
             services.AddScoped<IStudentAccountProvisioner, StudentAccountProvisioner>();
             services.AddScoped<StudentAdmissionService>();

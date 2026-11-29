@@ -162,6 +162,17 @@
             public const string Process = "Requests.Process";
         }
 
+        public static class Announcements
+        {
+            public const string Read = "Announcements.Read";
+            public const string Publish = "Announcements.Publish";
+        }
+
+        public static class Messages
+        {
+            public const string Use = "Messages.Use";
+        }
+
         public static class Documents
         {
             public const string Read = "Documents.Read";
@@ -248,6 +259,9 @@
         new PermissionDefinition(Requests.Submit, "Services", "Submit student service requests"),
         new PermissionDefinition(Requests.Read, "Services", "View student service requests"),
         new PermissionDefinition(Requests.Process, "Services", "Process student service requests"),
+        new PermissionDefinition(Announcements.Read, "Communication", "Read announcements"),
+        new PermissionDefinition(Announcements.Publish, "Communication", "Write and publish announcements"),
+        new PermissionDefinition(Messages.Use, "Communication", "Send and read messages"),
         new PermissionDefinition(Documents.Read, "Documents", "View documents"),
         new PermissionDefinition(Documents.Upload, "Documents", "Upload documents"),
         new PermissionDefinition(Documents.Manage, "Documents", "Manage documents and access"),

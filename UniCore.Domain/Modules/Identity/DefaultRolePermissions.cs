@@ -10,14 +10,16 @@
         Permissions.Graduation.Read, Permissions.Graduation.Apply,
         Permissions.Attendance.Read, Permissions.Attendance.SubmitExcuse,
         Permissions.Finance.Read, Permissions.Requests.Submit, Permissions.Requests.Read,
-        Permissions.Documents.Read, Permissions.Documents.Upload
+        Permissions.Documents.Read, Permissions.Documents.Upload,
+        Permissions.Announcements.Read, Permissions.Messages.Use
     ];
 
         private static readonly string[] InstructorSet =
         [
         Permissions.Courses.Read, Permissions.Scheduling.Read, Permissions.Attendance.Read, Permissions.Attendance.Record,
         Permissions.Exams.Read, Permissions.Assessments.Read, Permissions.Assessments.Manage, Permissions.Grades.Read, Permissions.Grades.Enter,
-        Permissions.Documents.Read, Permissions.Documents.Upload
+        Permissions.Documents.Read, Permissions.Documents.Upload,
+        Permissions.Announcements.Read, Permissions.Announcements.Publish, Permissions.Messages.Use
     ];
 
         private static readonly string[] DepartmentHeadSet =
@@ -29,6 +31,7 @@
         Permissions.Grades.Read, Permissions.Grades.Review, Permissions.GradeChanges.Request, Permissions.Transcripts.Read, Permissions.Graduation.Read,
         Permissions.Requests.Read, Permissions.Requests.Process,
         Permissions.Documents.Read, Permissions.Reports.Read,
+        Permissions.Announcements.Read, Permissions.Announcements.Publish, Permissions.Messages.Use,
         Permissions.AcademicReports.Enrollment, Permissions.AcademicReports.Grades, Permissions.AcademicReports.Gpa, Permissions.AcademicReports.Attendance
     ];
 
@@ -55,6 +58,7 @@
         Permissions.Grades.Read, Permissions.Grades.Publish, Permissions.Transcripts.Read, Permissions.Transcripts.Issue, Permissions.Graduation.Read, Permissions.Graduation.Decide,
         Permissions.Requests.Read, Permissions.Requests.Process,
         Permissions.Documents.Read, Permissions.Documents.Manage, Permissions.Reports.Read,
+        Permissions.Announcements.Read, Permissions.Announcements.Publish, Permissions.Messages.Use,
         Permissions.AcademicReports.Enrollment, Permissions.AcademicReports.Grades, Permissions.AcademicReports.Gpa, Permissions.AcademicReports.Attendance
     ];
 
