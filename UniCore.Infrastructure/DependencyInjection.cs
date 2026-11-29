@@ -7,6 +7,7 @@ using UniCore.Application.Modules.Identity;
 using UniCore.Application.Modules.Students;
 using UniCore.Domain.Common.Results;
 using UniCore.Infrastructure.Common;
+using UniCore.Infrastructure.Modules.AcademicRealtime;
 using UniCore.Infrastructure.Modules.Admissions;
 using UniCore.Infrastructure.Modules.Registrations;
 using UniCore.Infrastructure.Modules.Attendance;
@@ -91,6 +92,7 @@ namespace UniCore.Infrastructure
             services.AddGraduationModule();
             services.AddStudentServicesModule();
             services.AddCommunicationModule();
+            services.AddAcademicRealtimeModule();
             services.AddRegistrationsModule();
             services.AddScoped<IStudentAccountProvisioner, StudentAccountProvisioner>();
             services.AddScoped<StudentAdmissionService>();
