@@ -10,6 +10,7 @@ using UniCore.Api.Security;
 using UniCore.Application.Common.Abstractions;
 using UniCore.Infrastructure;
 using UniCore.Infrastructure.Common;
+using UniCore.Infrastructure.Modules.AcademicRealtime;
 using UniCore.Infrastructure.Modules.Email;
 using UniCore.Infrastructure.Modules.Grading;
 using UniCore.Infrastructure.Modules.Identity;
@@ -76,6 +77,7 @@ namespace UniCore.Api
 
             app.MapControllers();
             app.MapHub<NotificationHub>(NotificationHub.Path);
+            app.MapHub<AcademicHub>(AcademicHub.Path);
 
             app.MapHealthChecks("/health/live", new HealthCheckOptions
             {
