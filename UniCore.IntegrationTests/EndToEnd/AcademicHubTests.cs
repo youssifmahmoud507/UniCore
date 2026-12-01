@@ -39,9 +39,16 @@ namespace UniCore.IntegrationTests.EndToEnd
             connection.On<AcademicUpdate>(AcademicHub.ClientMethod, update => received.TrySetResult(update));
             await connection.StartAsync();
 
-            await SendAsync(user.Id, AcademicUpdateKinds.GradePublished);
+            // The person joins their group while the connection starts, so a send that comes at once can be earlier than the join.
+            // A real signal is sent again by the next change; here it is sent until the first one arrives.
+            var deadline = DateTime.UtcNow.AddSeconds(15);
+            while (!received.Task.IsCompleted && DateTime.UtcNow < deadline)
+            {
+                await SendAsync(user.Id, AcademicUpdateKinds.GradePublished);
+                await Task.WhenAny(received.Task, Task.Delay(TimeSpan.FromMilliseconds(300)));
+            }
 
-            var update = await received.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            var update = await received.Task.WaitAsync(TimeSpan.FromSeconds(1));
             Assert.Equal(AcademicUpdateKinds.GradePublished, update.Kind);
             Assert.Equal("Grade", update.ReferenceType);
         }
