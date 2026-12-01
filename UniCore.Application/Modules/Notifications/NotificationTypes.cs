@@ -8,6 +8,7 @@ namespace UniCore.Application.Modules.Notifications
     public static class NotificationTypes
     {
         public const string AnnouncementPublished = "ANNOUNCEMENT_PUBLISHED";
+        public const string MessageReceived = "MESSAGE_RECEIVED";
         public const string WorkflowActionRequired = "WORKFLOW_ACTION_REQUIRED";
         public const string RequestStatusChanged = "REQUEST_STATUS_CHANGED";
         public const string PaymentReceived = "PAYMENT_RECEIVED";
@@ -28,7 +29,7 @@ namespace UniCore.Application.Modules.Notifications
 
         public sealed record TypeInfo(string Code, string Name, bool Mandatory);
 
-        public static readonly IReadOnlyList<TypeInfo> All = [new(AnnouncementPublished, "A new announcement was published", false), new(WorkflowActionRequired, "A request is waiting for your approval", false), new(RequestStatusChanged, "The status of your request changed", false), new(PaymentReceived, "A payment was received", false), new(FinancialHoldPlaced, "A financial hold was placed on your account", true), new(FinancialHoldReleased, "A financial hold was released", false),
+        public static readonly IReadOnlyList<TypeInfo> All = [new(AnnouncementPublished, "A new announcement was published", false), new(MessageReceived, "You received a new message", false), new(WorkflowActionRequired, "A request is waiting for your approval", false), new(RequestStatusChanged, "The status of your request changed", false), new(PaymentReceived, "A payment was received", false), new(FinancialHoldPlaced, "A financial hold was placed on your account", true), new(FinancialHoldReleased, "A financial hold was released", false),
         new(AttendanceWarning, "Your attendance in a course fell to a warning level", true), new(GradePublished, "A grade was published", false), new(GradeCorrected, "A published grade was corrected", false),
         new(AssessmentPublished, "The grading scheme of a course was published", false), new(AssessmentCancelled, "The grading scheme of a course was cancelled", false),
         new(ExamPublished, "An exam was scheduled", false), new(ExamCancelled, "An exam was cancelled", false),

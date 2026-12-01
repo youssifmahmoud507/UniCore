@@ -2,6 +2,7 @@
 using UniCore.Application.Common.Abstractions;
 using UniCore.Application.Modules.Notifications;
 using UniCore.Domain.Modules.Assessments;
+using UniCore.Domain.Modules.Communication;
 using UniCore.Domain.Modules.Attendance;
 using UniCore.Domain.Modules.Examination;
 using UniCore.Domain.Modules.Finance;
@@ -52,6 +53,7 @@ namespace UniCore.Infrastructure.Modules.Notifications
             services.AddScoped<IDomainEventHandler<EnrollmentDropped>, EnrollmentDroppedNotificationHandler>();
             services.AddScoped<IDomainEventHandler<TranscriptIssued>, TranscriptIssuedNotificationHandler>();
             services.AddScoped<IDomainEventHandler<GraduationApproved>, GraduationApprovedNotificationHandler>();
+            services.AddScoped<IDomainEventHandler<MessageSent>, MessageReceivedNotificationHandler>();
 
             return services;
         }

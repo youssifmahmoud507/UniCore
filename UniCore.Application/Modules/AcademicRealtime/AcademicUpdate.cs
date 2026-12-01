@@ -12,6 +12,7 @@ namespace UniCore.Application.Modules.AcademicRealtime
         public const string GradePublished = "grade.published";
         public const string GradeCorrected = "grade.corrected";
         public const string AnnouncementPublished = "announcement.published";
+        public const string MessageReceived = "message.received";
     }
 
     // Pushes a signal to every open connection of a person. Implemented with SignalR in Infrastructure (AcademicHub).

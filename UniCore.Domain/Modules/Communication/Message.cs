@@ -35,7 +35,10 @@ namespace UniCore.Domain.Modules.Communication
                 return CommunicationErrors.MessageTooLong;
             }
 
-            return new Message { Id = Guid.NewGuid(), ThreadId = threadId, SenderUserId = senderUserId, Body = clean, SentAt = now };
+            var message = new Message { Id = Guid.NewGuid(), ThreadId = threadId, SenderUserId = senderUserId, Body = clean, SentAt = now };
+            message.RaiseDomainEvent(new MessageSent(Guid.NewGuid(), now, message.Id, threadId, senderUserId));
+
+            return message;
         }
     }
 }

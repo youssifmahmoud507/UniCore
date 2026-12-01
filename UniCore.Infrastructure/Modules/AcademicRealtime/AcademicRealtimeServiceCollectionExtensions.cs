@@ -20,6 +20,7 @@ namespace UniCore.Infrastructure.Modules.AcademicRealtime
             services.AddScoped<IDomainEventHandler<GradePublished>, GradePublishedRealtimeHandler>();
             services.AddScoped<IDomainEventHandler<GradeCorrected>, GradeCorrectedRealtimeHandler>();
             services.AddScoped<IDomainEventHandler<AnnouncementPublished>, AnnouncementPublishedRealtimeHandler>();
+            services.AddScoped<IDomainEventHandler<MessageSent>, MessageSentRealtimeHandler>();
 
             return services;
         }

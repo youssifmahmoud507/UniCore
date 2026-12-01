@@ -36,6 +36,22 @@ namespace UniCore.Application.Modules.AcademicRealtime
             => publisher.ToStudentAsync(e.StudentId, new AcademicUpdate(AcademicUpdateKinds.GradeCorrected, "Grade", e.GradeId, e.OccurredAt), cancellationToken);
     }
 
+    // The other participants of the conversation (the same people as the message notification).
+    public sealed class MessageSentRealtimeHandler(IAggregateRepository<MessageThread> threads, AcademicRealtimePublisher publisher) : IDomainEventHandler<MessageSent>
+    {
+        public async Task<Result> HandleAsync(MessageSent e, CancellationToken cancellationToken = default)
+        {
+            var thread = await threads.FirstOrDefaultAsync(new MessageThreadByIdSpecification(e.ThreadId), cancellationToken);
+
+            if (thread is null)
+            {
+                return Result.Ok();
+            }
+
+            return await publisher.ToUsersAsync(thread.Participants.Select(p => p.UserId).Where(id => id != e.SenderUserId), new AcademicUpdate(AcademicUpdateKinds.MessageReceived, "MessageThread", thread.Id, e.OccurredAt), cancellationToken);
+        }
+    }
+
     // The same audience as the announcement notifications (AnnouncementAudienceResolver), without the author.
     public sealed class AnnouncementPublishedRealtimeHandler(
         IAggregateRepository<Announcement> announcements, AnnouncementAudienceResolver audience, AcademicRealtimePublisher publisher) : IDomainEventHandler<AnnouncementPublished>
