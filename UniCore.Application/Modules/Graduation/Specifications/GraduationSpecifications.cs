@@ -48,4 +48,16 @@ namespace UniCore.Application.Modules.Graduation.Specifications
         public GraduationApplicationsCountSpecification(GraduationApplicationStatus? status)
             => SetCriteria(a => status == null || a.Status == status);
     }
+
+    // W22 job: the Submitted applications, a page at a time, tracked (the job updates them).
+    public sealed class SubmittedGraduationApplicationsPageSpecification : Specification<GraduationApplication>
+    {
+        public SubmittedGraduationApplicationsPageSpecification(int page, int pageSize)
+        {
+            SetCriteria(a => a.Status == GraduationApplicationStatus.Submitted);
+            ApplyOrderBy(a => a.SubmittedAt);
+            UseTracking();
+            ApplyPaging(new PaginationQuery(page, pageSize));
+        }
+    }
 }

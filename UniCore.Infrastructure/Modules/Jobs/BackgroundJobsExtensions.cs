@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using UniCore.Infrastructure.Modules.AcademicJobs;
 using UniCore.Infrastructure.Modules.Outbox;
 using UniCore.Infrastructure.Modules.Registrations;
 
@@ -50,6 +51,12 @@ namespace UniCore.Infrastructure.Modules.Jobs
             recurring.AddOrUpdate<AdmissionExpiryJob>(AdmissionExpiryJob.RecurringJobId, job => job.RunAsync(CancellationToken.None), Cron.Daily(3));
 
             recurring.AddOrUpdate<RegistrationCompletionJob>(RegistrationCompletionJob.RecurringJobId, job => job.RunAsync(CancellationToken.None), Cron.Daily(4));
+
+            recurring.AddOrUpdate<AttendanceWarningJob>(AttendanceWarningJob.RecurringJobId, job => job.RunAsync(CancellationToken.None), Cron.Daily(5));
+
+            recurring.AddOrUpdate<AcademicStandingJob>(AcademicStandingJob.RecurringJobId, job => job.RunAsync(CancellationToken.None), Cron.Daily(5, 30));
+
+            recurring.AddOrUpdate<GraduationEligibilityJob>(GraduationEligibilityJob.RecurringJobId, job => job.RunAsync(CancellationToken.None), Cron.Daily(6));
 
             return services;
         }
