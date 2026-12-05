@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using UniCore.Application.Common.Abstractions;
 using UniCore.Application.Modules.Transcripts;
+using UniCore.Domain.Modules.Grading;
 
 namespace UniCore.Infrastructure.Modules.Transcripts
 {
@@ -14,6 +16,8 @@ namespace UniCore.Infrastructure.Modules.Transcripts
             services.AddScoped<ITranscriptSnapshotService, TranscriptSnapshotService>();
             services.AddScoped<TranscriptQueryHandler>();
             services.AddScoped<TranscriptIssueHandler>();
+
+            services.AddScoped<IDomainEventHandler<GradeCorrected>, GradeCorrectedTranscriptHandler>();
 
             return services;
         }

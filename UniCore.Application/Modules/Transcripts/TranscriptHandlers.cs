@@ -10,12 +10,13 @@ namespace UniCore.Application.Modules.Transcripts
     // Reading GPA, academic history and transcripts (Transcripts.Read). A student reads their own; a head or dean the department's students;
     // the registrar everyone's. Order: permission alone -> student + scope -> calculation.
     public sealed class TranscriptQueryHandler(
-        TranscriptAccess access, AcademicHistoryBuilder history, IAggregateRepository<TranscriptSnapshot> snapshots, IClock clock)
+        TranscriptAccess access, AcademicHistoryBuilder history, IAggregateRepository<TranscriptSnapshot> snapshots, IClock clock, IRepository<TranscriptCorrectionNotice> notices)
     {
         private readonly TranscriptAccess _access = access;
         private readonly AcademicHistoryBuilder _history = history;
         private readonly IAggregateRepository<TranscriptSnapshot> _snapshots = snapshots;
         private readonly IClock _clock = clock;
+        private readonly IRepository<TranscriptCorrectionNotice> _notices = notices;
 
         public async Task<Result<StudentGpaInfo>> GetGpaAsync(Guid studentId, CancellationToken cancellationToken = default)
         {
@@ -92,6 +93,19 @@ namespace UniCore.Application.Modules.Transcripts
 
             var list = await _snapshots.ListAsync(new TranscriptSnapshotsOfStudentSpecification(studentId), cancellationToken);
             return Result<IReadOnlyList<TranscriptSnapshotListItem>>.Ok([.. list.Select(TranscriptMapper.ToListItem)]);
+        }
+
+        // The corrections made to grades on an official transcript after it was issued (empty = the transcript is still current).
+        public async Task<Result<IReadOnlyList<TranscriptCorrectionInfo>>> ListCorrectionsAsync(Guid snapshotId, CancellationToken cancellationToken = default)
+        {
+            var snapshot = await GetSnapshotAsync(snapshotId, cancellationToken);
+            if (snapshot.IsFailure)
+            {
+                return Result<IReadOnlyList<TranscriptCorrectionInfo>>.Fail(snapshot.Errors);
+            }
+
+            var list = await _notices.ListAsync(new CorrectionNoticesOfSnapshotSpecification(snapshotId), cancellationToken);
+            return Result<IReadOnlyList<TranscriptCorrectionInfo>>.Ok([.. list.Select(TranscriptMapper.ToInfo)]);
         }
 
         // One official transcript. Found first, then the student's scope; a snapshot of another student is "forbidden" like any other record.

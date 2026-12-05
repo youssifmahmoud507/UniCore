@@ -20,8 +20,13 @@ namespace UniCore.Application.Modules.Transcripts
 
     public sealed record TranscriptSnapshotListItem(Guid SnapshotId, string VerificationCode, DateTimeOffset IssuedAt, decimal CumulativeGpa, int EarnedCredits, AcademicStanding? Standing);
 
+    // "After this transcript was issued, this grade was corrected" (N-53). The transcript itself is unchanged.
+    public sealed record TranscriptCorrectionInfo(Guid GradeId, Guid CourseId, decimal OldPercentage, string OldLetter, decimal NewPercentage, string NewLetter, DateTimeOffset RecordedAt);
+
     public static class TranscriptMapper
     {
+        public static TranscriptCorrectionInfo ToInfo(TranscriptCorrectionNotice n) => new(n.GradeId, n.CourseId, n.OldPercentage, n.OldLetter, n.NewPercentage, n.NewLetter, n.RecordedAt);
+
         public static GpaFigures ToFigures(GpaSummary s) => new(s.Gpa, s.AttemptedCredits, s.EarnedCredits, s.Standing);
 
         public static TranscriptSnapshotListItem ToListItem(TranscriptSnapshot s) => new(s.Id, s.VerificationCode, s.IssuedAt, s.CumulativeGpa, s.EarnedCredits, s.Standing);
