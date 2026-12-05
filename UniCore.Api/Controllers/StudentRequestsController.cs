@@ -7,7 +7,7 @@ using UniCore.Application.Modules.StudentRequests;
 namespace UniCore.Api.Controllers
 {
     [ApiController]
-    [Route("api/v1")]
+    [Route("api/v1/")]
     [Authorize]
     public sealed class StudentRequestsController : ControllerBase
     {
