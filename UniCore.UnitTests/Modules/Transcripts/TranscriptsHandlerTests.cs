@@ -43,6 +43,7 @@ namespace UniCore.UnitTests.Modules.Transcripts
         public FakeEntityRepository<AcademicYear> Years { get; } = new();
         public FakeEntityRepository<AcademicTerm> Terms { get; } = new();
         public FakeAggregateRepository<TranscriptSnapshot> Snapshots { get; } = new();
+        public FakeEntityRepository<TranscriptCorrectionNotice> Notices { get; } = new();
 
         public TranscriptQueryHandler Query { get; }
         public TranscriptIssueHandler Issue { get; }
@@ -54,7 +55,7 @@ namespace UniCore.UnitTests.Modules.Transcripts
             var access = new TranscriptAccess(Rbac.Authorizer, Students, Programs);
             var history = new AcademicHistoryBuilder(Grades, Catalog, Semesters, Years, Terms);
 
-            Query = new TranscriptQueryHandler(access, history, Snapshots, Clock);
+            Query = new TranscriptQueryHandler(access, history, Snapshots, Clock, Notices);
             SnapshotService = new TranscriptSnapshotService(access, history, Snapshots, Rbac.Uow, Clock, Rbac.Audit);
             Issue = new TranscriptIssueHandler(access, SnapshotService, Rbac.User);
             Gpa = new GpaCalculationService(history);

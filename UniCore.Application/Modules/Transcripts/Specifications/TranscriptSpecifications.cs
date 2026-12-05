@@ -37,4 +37,28 @@ namespace UniCore.Application.Modules.Transcripts.Specifications
             ApplyOrderByDescending(s => s.IssuedAt);
         }
     }
+
+    // The official transcripts of a student that contain a given grade (the ones a correction of it affects).
+    public sealed class TranscriptSnapshotsWithGradeSpecification : Specification<TranscriptSnapshot>
+    {
+        public TranscriptSnapshotsWithGradeSpecification(Guid studentId, Guid gradeId)
+        {
+            SetCriteria(s => s.StudentId == studentId && s.Entries.Any(e => e.GradeId == gradeId));
+            AddInclude("Entries");
+        }
+    }
+
+    public sealed class CorrectionNoticesOfEventSpecification : Specification<TranscriptCorrectionNotice>
+    {
+        public CorrectionNoticesOfEventSpecification(Guid sourceEventId) => SetCriteria(n => n.SourceEventId == sourceEventId);
+    }
+
+    public sealed class CorrectionNoticesOfSnapshotSpecification : Specification<TranscriptCorrectionNotice>
+    {
+        public CorrectionNoticesOfSnapshotSpecification(Guid snapshotId)
+        {
+            SetCriteria(n => n.TranscriptSnapshotId == snapshotId);
+            ApplyOrderByDescending(n => n.RecordedAt);
+        }
+    }
 }

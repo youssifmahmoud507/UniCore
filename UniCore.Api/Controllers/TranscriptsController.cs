@@ -38,6 +38,10 @@ namespace UniCore.Api.Controllers
         public async Task<IActionResult> Snapshot(Guid snapshotId, [FromServices] TranscriptQueryHandler handler, CancellationToken cancellationToken)
             => (await handler.GetSnapshotAsync(snapshotId, cancellationToken)).ToActionResult(HttpContext);
 
+        [HttpGet("snapshots/{snapshotId:guid}/corrections")]
+        public async Task<IActionResult> Corrections(Guid snapshotId, [FromServices] TranscriptQueryHandler handler, CancellationToken cancellationToken)
+            => (await handler.ListCorrectionsAsync(snapshotId, cancellationToken)).ToActionResult(HttpContext);
+
         [HttpPost("students/{studentId:guid}/snapshots")]
         public async Task<IActionResult> Issue(Guid studentId, [FromServices] TranscriptIssueHandler handler, CancellationToken cancellationToken)
             => (await handler.IssueAsync(studentId, this.GetRequestInfo(), cancellationToken)).ToActionResult(HttpContext);

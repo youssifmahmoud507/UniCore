@@ -4491,6 +4491,57 @@ namespace UniCore.Infrastructure.Persistence.Migrations
                     b.ToTable("StudentStatusHistories", "students");
                 });
 
+            modelBuilder.Entity("UniCore.Domain.Modules.Transcripts.TranscriptCorrectionNotice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("GradeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NewLetter")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<decimal>("NewPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("OldLetter")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<decimal>("OldPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("SourceEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TranscriptSnapshotId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId", "GradeId");
+
+                    b.HasIndex("TranscriptSnapshotId", "SourceEventId")
+                        .IsUnique();
+
+                    b.ToTable("TranscriptCorrectionNotices", "transcript");
+                });
+
             modelBuilder.Entity("UniCore.Domain.Modules.Transcripts.TranscriptEntry", b =>
                 {
                     b.Property<Guid>("Id")

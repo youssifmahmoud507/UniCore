@@ -67,4 +67,30 @@ namespace UniCore.Infrastructure.Modules.Transcripts.Configurations
             builder.HasIndex(e => new { e.TranscriptSnapshotId, e.SequenceNo }).IsUnique();
         }
     }
+
+    public sealed class TranscriptCorrectionNoticeConfiguration : IEntityTypeConfiguration<TranscriptCorrectionNotice>
+    {
+        public void Configure(EntityTypeBuilder<TranscriptCorrectionNotice> builder)
+        {
+            builder.ToTable("TranscriptCorrectionNotices", "transcript");
+
+            builder.HasKey(n => n.Id);
+            builder.Property(n => n.Id).ValueGeneratedNever();
+
+            builder.Property(n => n.TranscriptSnapshotId).IsRequired();
+            builder.Property(n => n.StudentId).IsRequired();
+            builder.Property(n => n.GradeId).IsRequired();
+            builder.Property(n => n.CourseId).IsRequired();
+            builder.Property(n => n.SourceEventId).IsRequired();
+            builder.Property(n => n.OldPercentage).IsRequired().HasPrecision(5, 2);
+            builder.Property(n => n.OldLetter).IsRequired().HasMaxLength(5);
+            builder.Property(n => n.NewPercentage).IsRequired().HasPrecision(5, 2);
+            builder.Property(n => n.NewLetter).IsRequired().HasMaxLength(5);
+            builder.Property(n => n.RecordedAt).IsRequired();
+
+            // Append-only, and a redelivered event can never add a second note for the same transcript.
+            builder.HasIndex(n => new { n.TranscriptSnapshotId, n.SourceEventId }).IsUnique();
+            builder.HasIndex(n => new { n.StudentId, n.GradeId });
+        }
+    }
 }
