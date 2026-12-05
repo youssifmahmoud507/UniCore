@@ -2793,6 +2793,12 @@ namespace UniCore.Infrastructure.Persistence.Migrations
                     b.Property<int?>("EarnedCredits")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("EligibilityUpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool?>("IsEligible")
+                        .HasColumnType("bit");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

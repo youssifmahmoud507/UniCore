@@ -30,6 +30,10 @@ namespace UniCore.Domain.Modules.Graduation
         public string? DecisionNote { get; private set; }
         public DateTimeOffset? CancelledAt { get; private set; }
 
+        // W22: the daily refresh of "could this student graduate right now?" for a Submitted application. Null until the first check.
+        public bool? IsEligible { get; private set; }
+        public DateTimeOffset? EligibilityUpdatedAt { get; private set; }
+
         public bool IsActive => Status == GraduationApplicationStatus.Submitted;
 
         public static Result<GraduationApplication> Submit(Guid studentId, Guid academicProgramId, Guid studyPlanVersionId, DateTimeOffset now)
@@ -44,6 +48,26 @@ namespace UniCore.Domain.Modules.Graduation
                 Id = Guid.NewGuid(), StudentId = studentId, AcademicProgramId = academicProgramId, StudyPlanVersionId = studyPlanVersionId,
                 Status = GraduationApplicationStatus.Submitted, SubmittedAt = now
             };
+        }
+
+        // Records the result of an eligibility check. Returns true when it CHANGED what is stored (first check or a flip), false when it is the same
+        // answer again, so running the refresh twice changes nothing the second time. Only a Submitted application is refreshed.
+        public Result<bool> RecordEligibility(bool eligible, DateTimeOffset now)
+        {
+            if (Status != GraduationApplicationStatus.Submitted)
+            {
+                return GraduationErrors.InvalidState;
+            }
+
+            if (IsEligible == eligible)
+            {
+                return false;
+            }
+
+            IsEligible = eligible;
+            EligibilityUpdatedAt = now;
+
+            return true;
         }
 
         public Result Cancel(DateTimeOffset now)
