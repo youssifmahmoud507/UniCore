@@ -20,8 +20,12 @@ namespace UniCore.UnitTests.Modules.Offerings
     {
         public Dictionary<Guid, CourseVersionInfo> Versions { get; } = [];
 
+        public int SingleCourseCalls { get; private set; }
+        public int SingleVersionCalls { get; private set; }
+
         public Task<Result<CourseInfo>> GetCourseAsync(Guid courseId, CancellationToken cancellationToken = default)
         {
+            SingleCourseCalls++;
             var found = Versions.Values.FirstOrDefault(v => v.CourseId == courseId);
 
             return Task.FromResult<Result<CourseInfo>>(found is null
@@ -30,10 +34,35 @@ namespace UniCore.UnitTests.Modules.Offerings
         }
 
         public Task<Result<CourseVersionInfo>> GetVersionAsync(Guid courseVersionId, CancellationToken cancellationToken = default)
-            => Task.FromResult<Result<CourseVersionInfo>>(Versions.TryGetValue(courseVersionId, out var info) ? info : CoursesErrors.VersionNotFound);
+        {
+            SingleVersionCalls++;
+
+            return Task.FromResult<Result<CourseVersionInfo>>(Versions.TryGetValue(courseVersionId, out var info) ? info : CoursesErrors.VersionNotFound);
+        }
 
         public Task<Result<CourseVersionInfo>> GetEffectiveVersionAsync(Guid courseId, DateOnly date, CancellationToken cancellationToken = default)
             => Task.FromResult<Result<CourseVersionInfo>>(CoursesErrors.VersionNotFound);
+
+        // Counted so a test can say how many round trips a caller made (Week 23).
+        public int BatchVersionCalls { get; private set; }
+        public int BatchCourseCalls { get; private set; }
+
+        public Task<Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>> GetVersionsAsync(IReadOnlyCollection<Guid> courseVersionIds, CancellationToken cancellationToken = default)
+        {
+            BatchVersionCalls++;
+            IReadOnlyDictionary<Guid, CourseVersionInfo> found = courseVersionIds.Where(Versions.ContainsKey).Distinct().ToDictionary(id => id, id => Versions[id]);
+
+            return Task.FromResult(Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>.Ok(found));
+        }
+
+        public Task<Result<IReadOnlyDictionary<Guid, CourseInfo>>> GetCoursesAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken cancellationToken = default)
+        {
+            BatchCourseCalls++;
+            IReadOnlyDictionary<Guid, CourseInfo> found = Versions.Values
+                .Where(v => courseIds.Contains(v.CourseId)).GroupBy(v => v.CourseId).ToDictionary(g => g.Key, g => new CourseInfo(g.Key, g.First().DepartmentId, g.First().CourseCode, g.First().Title, CourseType.Mixed, true));
+
+            return Task.FromResult(Result<IReadOnlyDictionary<Guid, CourseInfo>>.Ok(found));
+        }
     }
 
     internal sealed class FakeEnrollmentCounter : ISectionEnrollmentCounter

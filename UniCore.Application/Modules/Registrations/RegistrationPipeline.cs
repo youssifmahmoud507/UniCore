@@ -238,33 +238,26 @@ namespace UniCore.Application.Modules.Registrations
                 return false;
             }
 
-            var direct = await _plans.ContainsCourseAsync(versionId, section.CourseVersionId, cancellationToken);
-            if (!direct.TryGetValue(out var contained))
-            {
-                return direct;
-            }
-
-            if (contained)
-            {
-                return true;
-            }
-
+            // One read of the plan's courses answers both questions (it used to load the plan twice, then one version per course).
             var courses = await _plans.GetCoursesAsync(versionId, cancellationToken);
             if (!courses.TryGetValue(out var items))
             {
                 return Result<bool>.Fail(courses.Errors);
             }
 
-            foreach (var item in items)
+            if (items.Any(i => i.CourseVersionId == section.CourseVersionId))
             {
-                var version = await _catalog.GetVersionAsync(item.CourseVersionId, cancellationToken);
-                if (version.TryGetValue(out var info) && info.CourseId == section.CourseId)
-                {
-                    return true;
-                }
+                return true;
             }
 
-            return false;
+            // The section may belong to a newer version of a planned course: the versions of the plan are read in ONE batch.
+            var versions = await _catalog.GetVersionsAsync([.. items.Select(i => i.CourseVersionId)], cancellationToken);
+            if (!versions.TryGetValue(out var found))
+            {
+                return Result<bool>.Fail(versions.Errors);
+            }
+
+            return found.Values.Any(v => v.CourseId == section.CourseId);
         }
     }
 }

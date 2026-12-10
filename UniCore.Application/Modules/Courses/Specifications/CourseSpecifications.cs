@@ -106,4 +106,15 @@ namespace UniCore.Application.Modules.Courses.Specifications
             UseTracking();
         }
     }
+
+    // Week 23: many versions / courses in ONE query (read only), instead of one query per id.
+    public sealed class CourseVersionsByIdsSpecification : Specification<CourseVersion>
+    {
+        public CourseVersionsByIdsSpecification(IReadOnlyCollection<Guid> versionIds) => SetCriteria(v => versionIds.Contains(v.Id));
+    }
+
+    public sealed class CoursesByIdsSpecification : Specification<Course>
+    {
+        public CoursesByIdsSpecification(IReadOnlyCollection<Guid> courseIds) => SetCriteria(c => courseIds.Contains(c.Id));
+    }
 }

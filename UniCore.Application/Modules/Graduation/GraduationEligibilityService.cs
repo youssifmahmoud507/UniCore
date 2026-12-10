@@ -4,6 +4,7 @@ using UniCore.Application.Modules.Curriculum;
 using UniCore.Application.Modules.Students.Specifications;
 using UniCore.Application.Modules.Transcripts;
 using UniCore.Domain.Common.Results;
+using UniCore.Domain.Modules.Courses;
 using UniCore.Domain.Modules.Curriculum;
 using UniCore.Domain.Modules.Graduation;
 using UniCore.Domain.Modules.Students;
@@ -97,14 +98,22 @@ namespace UniCore.Application.Modules.Graduation
                 return Result<IReadOnlyList<RequiredCourse>>.Fail(courses.Errors);
             }
 
+            var required = planCourses.Where(c => c.RequirementType == CourseRequirementType.Required).ToList();
+
+            // One batch for every required course of the plan (it used to be one lookup per course).
+            var versions = await _catalog.GetVersionsAsync([.. required.Select(c => c.CourseVersionId)], cancellationToken);
+            if (!versions.TryGetValue(out var found))
+            {
+                return Result<IReadOnlyList<RequiredCourse>>.Fail(versions.Errors);
+            }
+
             var result = new List<RequiredCourse>();
 
-            foreach (var planCourse in planCourses.Where(c => c.RequirementType == CourseRequirementType.Required))
+            foreach (var planCourse in required)
             {
-                var version = await _catalog.GetVersionAsync(planCourse.CourseVersionId, cancellationToken);
-                if (!version.TryGetValue(out var info))
+                if (!found.TryGetValue(planCourse.CourseVersionId, out var info))
                 {
-                    return Result<IReadOnlyList<RequiredCourse>>.Fail(version.Errors);
+                    return Result<IReadOnlyList<RequiredCourse>>.Fail(CoursesErrors.VersionNotFound);
                 }
 
                 result.Add(new RequiredCourse(info.CourseId, info.CourseCode));
