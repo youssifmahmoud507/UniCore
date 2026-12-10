@@ -15,19 +15,22 @@ namespace UniCore.Application.Modules.Scheduling
 
         public async Task<Result<bool>> HasConflictAsync(Guid studentId, Guid semesterId, Guid courseSectionId, IReadOnlyCollection<Guid> enrolledSectionIds, CancellationToken cancellationToken = default)
         {
-            var candidate = await _meetings.ListAsync(new MeetingsOfSectionSpecification(courseSectionId), cancellationToken);
-            if (candidate.Count == 0)
-            {
-                return false;
-            }
-
+            // Nothing held yet: nothing to conflict with, and no query is needed.
             var held = enrolledSectionIds.Where(id => id != courseSectionId).Distinct().ToList();
             if (held.Count == 0)
             {
                 return false;
             }
 
-            var heldMeetings = await _meetings.ListAsync(new MeetingsOfSectionsSpecification(held), cancellationToken);
+            // The candidate section and the held ones in ONE query (it used to be two), split here.
+            var all = await _meetings.ListAsync(new MeetingsOfSectionsSpecification([courseSectionId, .. held]), cancellationToken);
+            var candidate = all.Where(m => m.CourseSectionId == courseSectionId).ToList();
+            if (candidate.Count == 0)
+            {
+                return false;
+            }
+
+            var heldMeetings = all.Where(m => m.CourseSectionId != courseSectionId).ToList();
 
             return candidate.Any(c => heldMeetings.Any(h => h.Overlaps(c.DayOfWeek, c.StartTime, c.EndTime)));
         }

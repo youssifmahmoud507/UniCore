@@ -626,6 +626,8 @@ namespace UniCore.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Status", "ClosedAt");
+
                     b.HasIndex("Status", "SessionDate");
 
                     b.HasIndex("CourseSectionId", "SessionDate", "StartTime")
@@ -2578,6 +2580,8 @@ namespace UniCore.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("GradeScaleId");
+
+                    b.HasIndex("AcademicSemesterId", "Status");
 
                     b.HasIndex("CourseSectionId", "Status");
 

@@ -68,6 +68,9 @@ namespace UniCore.Infrastructure.Modules.Attendance.Configurations
             // The attendance report reads closed sessions by date.
             builder.HasIndex(s => new { s.Status, s.SessionDate });
 
+            // Week 23: the daily attendance-warning job reads the sessions closed since a date.
+            builder.HasIndex(s => new { s.Status, s.ClosedAt });
+
             builder.HasMany(s => s.Records).WithOne().HasForeignKey(r => r.AttendanceSessionId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             builder.Navigation(s => s.Records).UsePropertyAccessMode(PropertyAccessMode.Field);
         }

@@ -55,11 +55,17 @@ namespace UniCore.Application.Modules.Transcripts
                 info[semesterId] = (semester.StartDate, label);
             }
 
+            // One batch for all the courses on the transcript (it used to be one lookup per course).
+            var foundCourses = await _catalog.GetCoursesAsync([.. records.Select(r => r.CourseId).Distinct()], cancellationToken);
+            if (!foundCourses.TryGetValue(out var courseInfos))
+            {
+                return Result<AcademicHistory>.Fail(foundCourses.Errors);
+            }
+
             var courses = new Dictionary<Guid, (string Code, string Title)>();
             foreach (var courseId in records.Select(r => r.CourseId).Distinct())
             {
-                var course = await _catalog.GetCourseAsync(courseId, cancellationToken);
-                if (!course.TryGetValue(out var found))
+                if (!courseInfos.TryGetValue(courseId, out var found))
                 {
                     return TranscriptErrors.CourseNotFound;
                 }

@@ -94,6 +94,9 @@ namespace UniCore.Infrastructure.Modules.Grading.Configurations
 
             // The grade and GPA reports read Published/Locked grades by the day they were published.
             builder.HasIndex(g => new { g.Status, g.PublishedAt });
+
+            // Week 23: "the grades of a semester that are not published yet" (the grade-submission deadline reminders) filters by semester first.
+            builder.HasIndex(g => new { g.AcademicSemesterId, g.Status });
         }
     }
 

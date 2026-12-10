@@ -46,5 +46,45 @@ namespace UniCore.Application.Modules.Courses
 
             return version is null ? CoursesErrors.VersionNotFound : ToInfo(version, course);
         }
+
+        public async Task<Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>> GetVersionsAsync(IReadOnlyCollection<Guid> courseVersionIds, CancellationToken cancellationToken = default)
+        {
+            var ids = courseVersionIds.Distinct().ToList();
+            if (ids.Count == 0)
+            {
+                return Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>.Ok(new Dictionary<Guid, CourseVersionInfo>());
+            }
+
+            var foundVersions = await _versions.ListAsync(new CourseVersionsByIdsSpecification(ids), cancellationToken);
+            var courseIds = foundVersions.Select(v => v.CourseId).Distinct().ToList();
+            var foundCourses = (await _courses.ListAsync(new CoursesByIdsSpecification(courseIds), cancellationToken)).ToDictionary(c => c.Id);
+
+            var result = new Dictionary<Guid, CourseVersionInfo>();
+            foreach (var version in foundVersions)
+            {
+                // A version whose course is missing is left out, like a missing version.
+                if (foundCourses.TryGetValue(version.CourseId, out var course))
+                {
+                    result[version.Id] = ToInfo(version, course);
+                }
+            }
+
+            return Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>.Ok(result);
+        }
+
+        public async Task<Result<IReadOnlyDictionary<Guid, CourseInfo>>> GetCoursesAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken cancellationToken = default)
+        {
+            var ids = courseIds.Distinct().ToList();
+            if (ids.Count == 0)
+            {
+                return Result<IReadOnlyDictionary<Guid, CourseInfo>>.Ok(new Dictionary<Guid, CourseInfo>());
+            }
+
+            var found = await _courses.ListAsync(new CoursesByIdsSpecification(ids), cancellationToken);
+
+            IReadOnlyDictionary<Guid, CourseInfo> result = found.ToDictionary(c => c.Id, c => new CourseInfo(c.Id, c.DepartmentId, c.Code, c.Title, c.CourseType, c.IsActive));
+
+            return Result<IReadOnlyDictionary<Guid, CourseInfo>>.Ok(result);
+        }
     }
 }

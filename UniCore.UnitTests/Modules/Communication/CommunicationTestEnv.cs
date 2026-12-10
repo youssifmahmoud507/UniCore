@@ -58,6 +58,12 @@ namespace UniCore.UnitTests.Modules.Communication
         public Task<Result<CourseVersionInfo>> GetVersionAsync(Guid courseVersionId, CancellationToken cancellationToken = default) => Task.FromResult(Result<CourseVersionInfo>.Fail(Missing));
 
         public Task<Result<CourseVersionInfo>> GetEffectiveVersionAsync(Guid courseId, DateOnly date, CancellationToken cancellationToken = default) => Task.FromResult(Result<CourseVersionInfo>.Fail(Missing));
+
+        public Task<Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>> GetVersionsAsync(IReadOnlyCollection<Guid> courseVersionIds, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result<IReadOnlyDictionary<Guid, CourseVersionInfo>>.Ok(new Dictionary<Guid, CourseVersionInfo>()));
+
+        public Task<Result<IReadOnlyDictionary<Guid, CourseInfo>>> GetCoursesAsync(IReadOnlyCollection<Guid> courseIds, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result<IReadOnlyDictionary<Guid, CourseInfo>>.Ok(new Dictionary<Guid, CourseInfo>()));
     }
 
     internal sealed class NoOfferings : IOfferingReadService
