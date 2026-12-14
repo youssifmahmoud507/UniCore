@@ -2,11 +2,13 @@ using UniCore.Application.Common.Abstractions;
 using UniCore.Application.Common.Handlers;
 using UniCore.Application.Common.Repositories;
 using UniCore.Application.Modules.Registrations;
+using UniCore.Application.Modules.Registrations.Specifications;
 using UniCore.Application.Modules.StudentRequests.Specifications;
 using UniCore.Application.Modules.Students.Specifications;
 using UniCore.Application.Modules.Workflow.Specifications;
 using UniCore.Domain.Common.Results;
 using UniCore.Domain.Modules.Audit;
+using UniCore.Domain.Modules.Registrations;
 using UniCore.Domain.Modules.StudentRequests;
 using UniCore.Domain.Modules.Students;
 using UniCore.Domain.Modules.Workflow;
@@ -17,7 +19,7 @@ namespace UniCore.Application.Modules.StudentRequests
     // nothing when the request is no longer pending. Events of other workflows are ignored.
     public sealed class StudentRequestWorkflowHandlers(
         IAggregateRepository<WithdrawalRequest> withdrawals, IAggregateRepository<LeaveRequest> leaves, IAggregateRepository<WorkflowInstance> instances,
-        IAggregateRepository<Student> students, RegistrationHandler registrations, IUnitOfWork unitOfWork, IClock clock, IAuditWriter audit)
+        IAggregateRepository<Student> students, IAggregateRepository<Registration> registrationRepository, RegistrationHandler registrations, IUnitOfWork unitOfWork, IClock clock, IAuditWriter audit)
     {
         private static readonly RequestInfo Origin = new(null, "student-request-workflow");
 
@@ -25,6 +27,7 @@ namespace UniCore.Application.Modules.StudentRequests
         private readonly IAggregateRepository<LeaveRequest> _leaves = leaves;
         private readonly IAggregateRepository<WorkflowInstance> _instances = instances;
         private readonly IAggregateRepository<Student> _students = students;
+        private readonly IAggregateRepository<Registration> _registrationRepository = registrationRepository;
         private readonly RegistrationHandler _registrations = registrations;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IClock _clock = clock;
@@ -79,14 +82,36 @@ namespace UniCore.Application.Modules.StudentRequests
                     return Result.Fail(applied.Errors);
                 }
 
-                if (withdrawal.MarkFailed(applied.Error?.Code ?? "WITHDRAWAL_FAILED", _clock.UtcNow).IsFailure)
+                // A retry after the withdrawal was already committed (the earlier attempt failed on the second save) is refused with
+                // ENROLLMENT_INVALID_STATE. The enrollment is withdrawn, which is what was approved: finish the request instead of failing it.
+                if (!await EnrollmentAlreadyWithdrawnAsync(withdrawal, cancellationToken))
                 {
-                    return Result.Ok();
+                    return await FailWithdrawalAsync(withdrawal, approvedBy, applied.Error, cancellationToken);
                 }
-
-                return await CommitAsync(StudentRequestAuditActions.WithdrawalFailed, approvedBy, "WithdrawalRequest", withdrawal, $"Failed={withdrawal.FailureCode}", cancellationToken);
             }
 
+            return await MarkWithdrawalAppliedAsync(withdrawal, approvedBy, cancellationToken);
+        }
+
+        private async Task<bool> EnrollmentAlreadyWithdrawnAsync(WithdrawalRequest withdrawal, CancellationToken cancellationToken)
+        {
+            var registration = await _registrationRepository.FirstOrDefaultAsync(new RegistrationByIdSpecification(withdrawal.RegistrationId), cancellationToken);
+
+            return registration?.Enrollments.Any(e => e.Id == withdrawal.EnrollmentId && e.Status == EnrollmentStatus.Withdrawn) == true;
+        }
+
+        private async Task<Result> FailWithdrawalAsync(WithdrawalRequest withdrawal, Guid approvedBy, Error? error, CancellationToken cancellationToken)
+        {
+            if (withdrawal.MarkFailed(error?.Code ?? "WITHDRAWAL_FAILED", _clock.UtcNow).IsFailure)
+            {
+                return Result.Ok();
+            }
+
+            return await CommitAsync(StudentRequestAuditActions.WithdrawalFailed, approvedBy, "WithdrawalRequest", withdrawal, $"Failed={withdrawal.FailureCode}", cancellationToken);
+        }
+
+        private async Task<Result> MarkWithdrawalAppliedAsync(WithdrawalRequest withdrawal, Guid approvedBy, CancellationToken cancellationToken)
+        {
             if (withdrawal.MarkApplied(approvedBy, _clock.UtcNow).IsFailure)
             {
                 return Result.Ok();

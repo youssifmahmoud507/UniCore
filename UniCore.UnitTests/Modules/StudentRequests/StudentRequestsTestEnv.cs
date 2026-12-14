@@ -38,7 +38,7 @@ namespace UniCore.UnitTests.Modules.StudentRequests
                 Reg.Rbac.Authorizer, Reg.Rbac.User, Reg.Students, Reg.Registrations, Withdrawals, Leaves, Reg.Calendar, Workflows, Reg.Rbac.Uow, Reg.Clock, Reg.Rbac.Audit);
 
             Reactions = new StudentRequestWorkflowHandlers(
-                Withdrawals, Leaves, Instances, Reg.Students, Reg.Handler, Reg.Rbac.Uow, Reg.Clock, Reg.Rbac.Audit);
+                Withdrawals, Leaves, Instances, Reg.Students, Reg.Registrations, Reg.Handler, Reg.Rbac.Uow, Reg.Clock, Reg.Rbac.Audit);
         }
 
         // ---------- who is calling ----------
