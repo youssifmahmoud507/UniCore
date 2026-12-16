@@ -34,9 +34,9 @@ Every module has a `*TestEnv` class. It wires the real handler (or service) to i
 | Students (`Students/`) | `StudentAdmissionService`, `StudentManagementHandler` | number generated only after validation, account failure keeps the student, status and program rules, staff need a Global scope |
 | Admission to student (`Students/AdmissionAcceptedStudentHandlerTests`) | `AdmissionAcceptedStudentHandler` | redelivery, reuse of a person or student from an earlier half-finished try, missing references, no active plan |
 
-## Known limitation found while writing the tests
+## Defect found while writing the tests (fixed in Week 26)
 
-`StudentRequestWorkflowHandlers` withdraws the enrollment (commit 1) and then marks the request applied (commit 2). If commit 2 fails and the event is retried, the second attempt finds the enrollment already withdrawn, and the request is marked **Failed** although the withdrawal happened. Rare (two failures in a row), but the request would show the wrong status. To be fixed in Week 26 (check for "already withdrawn" before treating the refusal as permanent).
+`StudentRequestWorkflowHandlers` withdraws the enrollment (commit 1) and then marks the request applied (commit 2). If commit 2 failed and the event was redelivered, the second attempt found the enrollment already withdrawn and the request was marked **Failed** although the withdrawal had happened. The handler now checks whether the enrollment is already withdrawn before it treats the refusal as permanent, and finishes the request as applied. Covered by `A_retry_after_the_enrollment_was_already_withdrawn_finishes_the_request_as_applied`.
 
 ## Not covered yet (Developer 1 code)
 

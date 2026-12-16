@@ -130,6 +130,27 @@ namespace UniCore.UnitTests.Modules.StudentRequests
             Assert.DoesNotContain(env.Reg.Rbac.Audit.Entries, e => e.Action == StudentRequestAuditActions.WithdrawalFailed);
         }
 
+        [Fact]
+        public async Task A_retry_after_the_enrollment_was_already_withdrawn_finishes_the_request_as_applied()
+        {
+            var (env, student, dto, enrollmentId) = await PendingWithdrawalAsync();
+            var (instance, lastApprover) = env.SeedApprovedInstance("WITHDRAWAL_REQUEST", WithdrawalType, dto.Id, student.UserId!.Value);
+
+            // First delivery: the enrollment was withdrawn and saved, then the second save (the request itself) did not happen.
+            var first = await env.Reg.Handler.WithdrawApprovedAsync(env.StoredWithdrawal(dto.Id).RegistrationId, enrollmentId, lastApprover, StudentRequestsTestEnv.Request, default);
+            Assert.True(first.IsSuccess, first.Error?.Code);
+            Assert.Equal(AcademicRequestStatus.Pending, env.StoredWithdrawal(dto.Id).Status);
+
+            // Redelivery of the same event.
+            var result = await env.Reactions.CompletedAsync(env.Completed(instance.Id, "WITHDRAWAL_REQUEST", WithdrawalType, dto.Id, student.UserId!.Value, student.Id), default);
+
+            Assert.True(result.IsSuccess, result.Error?.Code);
+            Assert.Equal(AcademicRequestStatus.Applied, env.StoredWithdrawal(dto.Id).Status);
+            Assert.Equal(EnrollmentStatus.Withdrawn, EnrollmentStatusOf(env, enrollmentId));
+            Assert.Single(env.Reg.Rbac.Audit.Entries, e => e.Action == StudentRequestAuditActions.WithdrawalApplied);
+            Assert.DoesNotContain(env.Reg.Rbac.Audit.Entries, e => e.Action == StudentRequestAuditActions.WithdrawalFailed);
+        }
+
         // ---------- leave completed ----------
 
         [Fact]
