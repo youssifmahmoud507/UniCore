@@ -94,6 +94,29 @@ docker compose restart api
 
 Access at `http://localhost:8080/hangfire` (localhost only, read-only).
 
+## First-time setup: service fees
+
+Certificate and transcript requests charge a fee by code. The codes are fixed by the application (`ServiceRequestKinds`): `CERTIFICATE` and `TRANSCRIPT`.
+Nothing creates these fee definitions automatically: a fee definition belongs to a university, universities are created through the API, and the amounts are a decision of the university.
+
+After the university exists, an administrator creates both fees once:
+
+```
+POST /api/v1/fee-definitions
+{ "universityId": "<id>", "code": "CERTIFICATE", "name": "Certificate fee", "description": "Official certificate", "defaultAmount": <amount> }
+
+POST /api/v1/fee-definitions
+{ "universityId": "<id>", "code": "TRANSCRIPT", "name": "Transcript fee", "description": "Official transcript", "defaultAmount": <amount> }
+```
+
+If a fee is missing or wrong, the request is not submitted and the student sees one of these errors:
+
+| Error | Cause | Fix |
+|---|---|---|
+| `FEE_DEFINITION_NOT_FOUND` | No fee with that code exists | Create it as above |
+| `FEE_CODE_AMBIGUOUS` | More than one university has a fee with that code | Keep the code in one university only (retire the other) |
+| `FEE_DEFINITION_INACTIVE` | The fee exists but is deactivated | Activate it again |
+
 ## Common Issues
 
 ### API won't start: "Options validation failed"
