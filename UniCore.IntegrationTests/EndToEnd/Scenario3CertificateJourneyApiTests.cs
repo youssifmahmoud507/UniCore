@@ -58,8 +58,7 @@ namespace UniCore.IntegrationTests.EndToEnd
             var studentToken = await _api.LoginTokenAsync(student.Number, TestApi.DefaultPassword);
 
             // The certificate fee must exist in the catalog (Developer 2 seeds it in a real deployment).
-            var fee = await Client.PostAsync("/api/v1/fee-definitions", new { universityId = Guid.NewGuid(), code = "CERTIFICATE", name = "Certificate fee", description = "x", defaultAmount = 50m }, admin);
-            Assert.True(fee.Code is 201 or 409, "fee definition: " + fee.Code);
+            await ServiceFees.EnsureCertificateFeeAsync(Client, admin);
 
             // The student is online before anything happens.
             var approvedPush = new TaskCompletionSource<NotificationPush>(TaskCreationOptions.RunContinuationsAsynchronously);
