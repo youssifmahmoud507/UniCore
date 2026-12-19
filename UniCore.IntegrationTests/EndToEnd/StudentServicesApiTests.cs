@@ -58,8 +58,7 @@ namespace UniCore.IntegrationTests.EndToEnd
             var token = await TokenOfAsync(scenario, 0);
 
             // The fee must exist in the catalog (Developer 2 seeds it in a real deployment). Another test may have created it already.
-            var fee = await Client.PostAsync("/api/v1/fee-definitions", new { universityId = Guid.NewGuid(), code = "CERTIFICATE", name = "Certificate fee", description = "x", defaultAmount = 50m }, admin);
-            Assert.True(fee.Code is 201 or 409, "fee definition: " + fee.Code);
+            await ServiceFees.EnsureCertificateFeeAsync(Client, admin);
 
             var body = new { certificateType = "GoodStanding", purpose = "Visa application" };
             var first = await Client.PostAsync($"/api/v1/student-services/certificate-requests/students/{student}", body, token);
